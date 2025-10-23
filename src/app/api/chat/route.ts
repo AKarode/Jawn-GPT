@@ -32,21 +32,29 @@ export async function POST(request: NextRequest) {
       messages: allMessages,
     })
 
-    const response = completion.choices[0]?.message?.content
+    // Handle both streaming and non-streaming responses
+    if ('choices' in completion) {
+      const response = completion.choices[0]?.message?.content
 
-    if (!response) {
+      if (!response) {
+        return NextResponse.json(
+          { error: 'No response from AI' },
+          { status: 500 }
+        )
+      }
+
+      // Return response with usage data for monitoring
+      return NextResponse.json({
+        message: response,
+        usage: completion.usage,
+        model: CHAT_CONFIG.model,
+      })
+    } else {
       return NextResponse.json(
-        { error: 'No response from AI' },
+        { error: 'Streaming response not supported' },
         { status: 500 }
       )
     }
-
-    // Return response with usage data for monitoring
-    return NextResponse.json({
-      message: response,
-      usage: completion.usage,
-      model: CHAT_CONFIG.model,
-    })
 
   } catch (error) {
     console.error('Chat API error:', error)

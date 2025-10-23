@@ -16,7 +16,7 @@ export interface SpeechRecognitionState {
 }
 
 export class SpeechRecognitionManager {
-  private recognition: SpeechRecognition | null = null
+  private recognition: any = null
   private state: SpeechRecognitionState = {
     isListening: false,
     transcript: '',
@@ -37,7 +37,7 @@ export class SpeechRecognitionManager {
 
   private checkSupport(): void {
     const SpeechRecognitionAPI =
-      window.SpeechRecognition || window.webkitSpeechRecognition
+      window.SpeechRecognition || (window as any).webkitSpeechRecognition
 
     this.state.isSupported = !!SpeechRecognitionAPI
 
@@ -48,11 +48,11 @@ export class SpeechRecognitionManager {
 
   private initializeRecognition(config: SpeechRecognitionConfig): void {
     const SpeechRecognitionAPI =
-      window.SpeechRecognition || window.webkitSpeechRecognition
+      window.SpeechRecognition || (window as any).webkitSpeechRecognition
 
     if (!SpeechRecognitionAPI) return
 
-    this.recognition = new SpeechRecognitionAPI()
+    this.recognition = new (SpeechRecognitionAPI as any)()
 
     this.recognition.continuous = config.continuous ?? false
     this.recognition.interimResults = config.interimResults ?? true
@@ -72,7 +72,7 @@ export class SpeechRecognitionManager {
       this.notifyStateChange()
     }
 
-    this.recognition.onresult = (event) => {
+    this.recognition.onresult = (event: any) => {
       this.resetSilenceTimeout()
 
       let finalTranscript = ''
@@ -100,7 +100,7 @@ export class SpeechRecognitionManager {
       this.notifyStateChange()
     }
 
-    this.recognition.onerror = (event) => {
+    this.recognition.onerror = (event: any) => {
       this.state.isListening = false
       this.state.error = `Speech recognition error: ${event.error}`
       this.clearSilenceTimeout()
@@ -207,7 +207,7 @@ export class SpeechRecognitionManager {
 
 // Utility function to check browser support
 export function isSpeechRecognitionSupported(): boolean {
-  return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+  return !!(window.SpeechRecognition || (window as any).webkitSpeechRecognition)
 }
 
 // Utility function to request microphone permission

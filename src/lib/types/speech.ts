@@ -6,6 +6,8 @@ declare global {
   }
 }
 
+export {} // Make this an external module
+
 interface SpeechRecognition extends EventTarget {
   continuous: boolean
   grammars: SpeechGrammarList
